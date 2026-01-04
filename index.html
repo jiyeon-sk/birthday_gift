@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gift 🎁</title>
+<style>
+* { box-sizing:border-box; margin:0; padding:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+html, body { width:100%; overflow:hidden; }
+body { min-height:100vh; background:linear-gradient(135deg,#ff9a9e,#fad0c4); display:flex; justify-content:center; align-items:center; color:white; transition:background 2s ease, opacity 2s ease; }
+.card { width:90%; max-width:420px; padding:28px; border-radius:20px; backdrop-filter:blur(14px); background:rgba(255,255,255,0.18); text-align:center; z-index:2; }
+h1 { font-size:1.6rem; margin-bottom:12px; }
+#countdown { font-size:2.4rem; margin:12px 0; }
+.heart { font-size:4rem; animation:beat 1s infinite; margin:16px 0; display:none; }
+@keyframes beat { 0%,100%{transform:scale(1);} 50%{transform:scale(1.25);} }
+button { margin-top:14px; padding:14px 22px; font-size:1rem; border-radius:30px; border:none; background:white; color:#ff5f7e; font-weight:bold; cursor:pointer; }
+.choice { display:flex; gap:12px; justify-content:center; position:relative; display:none; }
+#question { margin-top:10px; font-size:0.9rem; display:none; }
+#goodboy { opacity:0; font-size:1rem; margin-top:10px; transition:opacity 0.5s; }
+#msg { text-align:left; font-size:0.95rem; line-height:1.6; margin-top:20px; white-space:pre-wrap; max-height:260px; overflow-y:auto; padding-right:6px; scrollbar-width:none; display:none; }
+#msg::-webkit-scrollbar { display:none; }
+#secretBtn { display:none; margin-top:14px; }
+.tap { position:fixed; bottom:14px; width:100%; text-align:center; font-size:0.75rem; opacity:0; color:rgba(255,255,255,0.8); transition:opacity 1s; cursor:pointer; display:none; }
+.fall { position:fixed; top:-10%; font-size:1.2rem; animation:fall linear infinite; opacity:0.8; pointer-events:none; }
+@keyframes fall { to { transform: translateY(120vh); } }
+#cakeScene { position:fixed; inset:0; background:linear-gradient(135deg,#ffd1dc,#ffe6f0); display:flex; flex-direction:column; justify-content:center; align-items:center; color:#ff5f7e; display:none; }
+.cakeWrap { position:relative; font-size:120px; }
+.candle { position:absolute; top:-34px; left:50%; transform:translateX(-50%); font-size:48px; cursor:pointer; }
+.smoke { position:absolute; font-size:28px; animation:smoke 2s ease forwards; }
+@keyframes smoke { from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(-80px);} }
+.signature { margin-top:20px; text-align:left; opacity:0; transition:opacity 1s ease; display:none; }
+</style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <h1>Happy Birthday Phinjo~ 🎂</h1>
+  <div id="countdown">3</div>
+
+  <div class="heart" id="heart">❤️</div>
+
+  <p id="question">너는 지연이의 굳보이야?</p>
+  <div id="choice" class="choice">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <div id="goodboy">Good boy 😎</div>
+  <button id="secretBtn">Click for a secret 🎁</button>
+
+  <div id="msg"></div>
+  <div id="signature" class="signature">
+    From,<br>Phinjo’s mommy Jiyeon
+  </div>
+</div>
+
+<div id="tap" class="tap">Tap to see your cake 🎂</div>
+
+<div id="cakeScene">
+  <div class="cakeWrap">
+    <div class="candle" id="candle">🕯️</div>🎂
+  </div>
+  <p id="cakeText">Make a wish and tap the candle</p>
+</div>
+
+<script>
+let count=3;
+const cd=document.getElementById("countdown");
+const heart=document.getElementById("heart");
+const question=document.getElementById("question");
+const choice=document.getElementById("choice");
+const goodboy=document.getElementById("goodboy");
+const secretBtn=document.getElementById("secretBtn");
+
+/* countdown 3-2-1 후 하트+질문+선택지 등장 */
+const timer=setInterval(()=>{
+  count--;
+  cd.textContent=count;
+  if(count===0){
+    clearInterval(timer);
+    cd.textContent="🎉";
+    heart.style.display="block";
+    question.style.display="block";
+    choice.style.display="flex";
+  }
+},1000);
+
+/* falling hearts & flowers */ function spawn(symbol){ const el = document.createElement("div"); el.className="fall"; el.textContent=symbol; el.style.left = Math.random()*100+"vw"; el.style.animationDuration = 6 + Math.random()*6 + "s"; document.body.appendChild(el); setTimeout(()=>el.remove(),12000); } setInterval(()=>spawn("❤️"),500); setInterval(()=>spawn("🌸"),800);
+
+/* no button run away */
+const noBtn=document.getElementById("noBtn");
+const card=document.getElementById("card");
+function runAway(){
+  const r=card.getBoundingClientRect();
+  noBtn.style.position="absolute";
+  noBtn.style.left=Math.random()*(r.width-90)+"px";
+  noBtn.style.top=Math.random()*(r.height-60)+"px";
+}
+noBtn.addEventListener("mouseenter",runAway);
+noBtn.addEventListener("click",runAway);
+
+/* yes button -> 굳보이 잠깐 등장 후 사라짐 + Secret 버튼 등장 */
+const yesBtn=document.getElementById("yesBtn");
+yesBtn.onclick=()=>{
+  goodboy.style.opacity="1";
+  setTimeout(()=>{
+    goodboy.style.opacity="0";
+    heart.style.display="none";
+    question.style.display="none";
+    choice.style.display="none";
+    setTimeout(()=>secretBtn.style.display="inline-block",500);
+  },1000);
+};
+
+/* secret message typing */
+const msg=document.getElementById("msg");
+const signature=document.getElementById("signature");
+const tap=document.getElementById("tap");
+const cakeScene=document.getElementById("cakeScene");
+const candle=document.getElementById("candle");
+const cakeText=document.getElementById("cakeText");
+
+const text=`It’s your birthday today, so I decided to write you a letter.
+I don’t know if you remember it clearly, but we first met on February 15th, on HelloTalk.
+What’s funny is that now, I barely remember it myself ㅋㅋ
+
+But after a long time, I randomly went back and looked at our old chats,
+and it turns out you were the one who messaged me first.
+I guess that was the beginning of everything.
+
+The time we actually became aware of each other was probably March 15th, the date you remember.
+Looking back, that’s almost a whole month later ㅋㅋㅋ
+Before that, we really had zero interest in each other.
+We were basically just passerby number one and two.
+
+Then April 28th.
+The day I remember as when our relationship finally became something real.
+To be honest, even before that, I didn’t really understand how you felt about me.
+I just thought you were a cute kid joking around and flirting for fun.
+I figured you were just open-minded.
+I seriously never thought we’d end up dating ㅋ
+
+But thinking about it now, it’s actually funny.
+I was talking to you all night, then going to school in the morning,
+texting you whenever I got the chance at school,
+re-reading our conversations while you were asleep,
+and even at the academy, when I definitely wasn’t supposed to,
+I was secretly talking to you nonstop.
+
+I still don’t know how I managed to do all that.
+The only explanation is that I was already falling for you.
+Otherwise, none of it makes sense.
+
+Back then, I barely slept.
+No, actually, I didn’t sleep at all ㅎㅋ
+Falling asleep in the middle of DMing you happened more times than I can count.
+
+Now it’s almost been a year.
+Time really flies.
+We don’t have the same kind of free time we used to,
+and we’re both busy with our own lives, so we don’t talk as much anymore.
+But even so, I was happy.
+
+Whether it was casual check-ins, random nonsense,
+or you talking about things that were hard for you.
+And even if it’s not every day,
+thank you for replying to my messages despite being busy.
+I really mean that.
+
+This might sound random to say now, but honestly,
+I’m not really that great of a person.
+The version of me you saw at first was probably just coincidence.
+I’m kind of cold, rude, and annoying, to be real ><
+If you asked my friends about me,
+they’d smile awkwardly and say,
+“Uh… yeah, she’s kind, I guess...ㅎ”
+Those dumbasses, seriously ㅋㄱㅋㅋ
+
+But for some reason, it was different with you.
+Spending time, money, and emotions on someone like this was a first for me.
+I’ve always valued those things more than anything else,
+so even I didn’t expect myself to be like this.
+
+Ugh, whatever.
+I guess I just wanted to dig up some memories for once.
+Do you remember all this too? ㅋㅋ
+
+You know, the vibe I felt with you back then
+was like neon lights.
+So vivid, and so hard to forget.
+Even while studying for exams,
+or walking home late after academy,
+seeing all those colorful lights would randomly make me think of you.
+
+So yeah, in one sentence,
+my 2025 was you, idiot.
+
+Thank you for being my 2025.
+And now that 2026 has started,
+happy birthday, seriously, and congrats on becoming an adult.
+I’m still a minor for now ㅋ,
+but I hope you achieve everything you want,
+and that this birthday becomes a turning point in your life.
+
+I love you ❤️ Phinjo`;
+
+secretBtn.onclick = ()=>{
+  msg.style.display="block";
+  secretBtn.style.display="none";
+  let i=0;
+  function type(){
+    msg.textContent+=text[i];
+    i++;
+    if(i<text.length) setTimeout(type,40);
+    else endScene();
+  }
+  type();
+};
+
+function endScene(){
+  // 편지 끝난 후 서명 fade-in
+  signature.style.display="block";
+  signature.style.opacity="0";
+  setTimeout(()=>signature.style.opacity="1",50);
+  tap.style.display="block";
+  setTimeout(()=>tap.style.opacity="1",50);
+}
+
+// tap -> 케이크 씬
+tap.onclick=()=>{
+  card.remove();
+  tap.remove();
+  cakeScene.style.display="flex";
+};
+
+// candle -> 불 끄기
+candle.onclick=()=>{
+  candle.textContent="💨";
+  const s=document.createElement("div");
+  s.className="smoke";
+  s.textContent="☁️";
+  document.querySelector(".cakeWrap").appendChild(s);
+  setTimeout(()=>cakeText.textContent="Happy Birthday 🎉",2000);
+  setTimeout(()=>document.body.style.opacity="0",4000);
+};
+</script>
+
+</body>
+</html>
